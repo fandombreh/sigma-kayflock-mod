@@ -11,7 +11,7 @@ namespace Kayflock
         private void Update()
         {
            
-            bool leftJoystickClick = SteamVR_Actions.gorillaTag_LeftJoystickClick.state;
+            bool leftJoystickClick = SteamVR_Actions.gorillaTag_LeftJoystickClick.state || UnityInput.Current.GetKey(KeyCode.E);
 
             if (leftJoystickClick)
             {
@@ -27,7 +27,7 @@ namespace Kayflock
     public static class KayflockTechLogic
     {
         
-        private static float moveSpeed = 0.47f;  // speed multiplier changeable value max is 0.75
+        private static float moveSpeed = 9f;  // speed multiplier changeable value max is nothing but recommended is 9.56f
         private static float handLerpSpeed = 6f; 
 
         public static void Run()
@@ -48,22 +48,10 @@ namespace Kayflock
 
         private static void PlayspaceAbuse()
         {
-            
-            Movement.velocity ??= GorillaTagger.Instance.rigidbody.linearVelocity * moveSpeed;
-            Movement.keepVelocityUntil ??= Time.time + 0.5f;
-
-            if (Time.time < Movement.keepVelocityUntil)
-            {
-                GorillaTagger.Instance.rigidbody.linearVelocity = Movement.velocity.Value;
+            if(SteamVR_Actions.gorillaTag_LeftJoystickClick.state || UnityInput.Current.GetKey(KeyCode.E))
+                {
+                GorillaLocomotion.GTPlayer.Instance.transform.position += GorillaLocomotion.GTPlayer.Instance.bodyCollider.transform.forward * moveSpeed * Time.deltaTime;
             }
-
-            Movement.longJumpPower ??=
-                GTVector3Extensions.X_Z(
-                    GorillaTagger.Instance.rigidbody.linearVelocity *
-                    Movement.playspaceAbusePower * moveSpeed
-                );
-
-            GTPlayer.Instance.transform.position += Movement.longJumpPower.Value;
         }
 
         private static void SpazHands()
